@@ -1,57 +1,79 @@
-// Tipos del dominio EVA IA.
-// Reflejan la forma que tendrán las respuestas reales del backend
-// (malla_curricular, progreso_alumno) para que cambiar de mock a fetch
-// real sea un cambio de una función, no de estructura.
+// Tipos de las respuestas del backend (backend/main.py).
 
-export type CursoId = "razonamiento-matematico" | "razonamiento-verbal" | "ciencia-tecnologia";
+export type EstadoTema = "pendiente" | "en_progreso" | "completado" | "dominado";
+export type Alternativa = "A" | "B" | "C" | "D";
+export type TipoExamen = "eval_inicial" | "simulacro" | "evaluacion_tema";
 
-export interface Curso {
-  id: CursoId;
+export interface Perfil {
+  email: string;
   nombre: string;
-  nombreCorto: string;
-  icono: "calculator" | "message-square" | "flask-conical";
-  colorVar: string; // referencia a --curso-* en globals.css
-  colorSoftVar: string;
-  temasCompletados: number;
-  temasTotal: number;
+  programa: string;
+  onboarding_completado: boolean;
 }
 
-export interface Sesion {
-  id: string; // = thread_id en el backend
-  cursoId: CursoId;
-  numero: number;
-  temaNombre: string;
-  claseNumero: number;
+export interface DatosRegistro {
+  grado: string;
+  institucion: string;
+  tutor_nombre: string;
+  modo_preparacion: "curso_completo" | "solo_simulacro";
+}
+
+export interface Tema {
+  id_tema: string;
+  tema: string; // "Clase 3: Divisibilidad"
+  estado: EstadoTema;
+}
+
+export interface Curso {
+  nombre: string; // nombre oficial de la malla: identifica al módulo
+  temas: Tema[];
+  siguiente_tema: string | null;
+}
+
+export interface ResumenEvaluacion {
+  intentos: number;
+  mejor_porcentaje: number;
+  ultima_fecha: string;
+}
+
+export interface Panel {
+  programa: string;
+  desbloqueados: boolean;
+  cursos: Curso[];
+  evaluaciones: Partial<Record<"eval_inicial" | "simulacro", ResumenEvaluacion>>;
 }
 
 export interface Mensaje {
-  id: string;
+  id: string | number;
   rol: "usuario" | "asistente";
-  contenido: string; // markdown, puede incluir $...$ / $$...$$ para LaTeX
-  imagenUrl?: string;
-}
-
-export interface Evaluacion {
-  id: string;
-  tipo: "Eval Inicial" | "Simulacro";
-  estado: "pendiente" | "completado";
-  intentos: number;
-  mejorPorcentaje?: number;
-  ultimaFecha?: string;
+  contenido: string; // markdown, puede incluir LaTeX
 }
 
 export interface PreguntaExamen {
   id: string;
+  curso: string;
   pregunta: string;
-  imagenUrl?: string;
-  alternativas: { A: string; B: string; C: string; D: string };
+  tiene_imagen: boolean;
+  imagen_url: string | null;
+  texto: { titulo: string | null; contenido: string } | null;
+  alternativas: Record<Alternativa, string>;
 }
 
-export interface ResumenPrograma {
-  programa: string;
-  cursosActivos: number;
-  temasCompletados: number;
-  temasTotal: number;
-  nivelEvalInicial: string;
-  ultimaEvaluacion: string;
+export interface Examen {
+  evaluacion_id: string;
+  preguntas: PreguntaExamen[];
+  total_preguntas: number;
+}
+
+export interface ResultadoExamen {
+  total_preguntas: number;
+  respuestas_correctas: number;
+  porcentaje_acierto: number;
+  analisis_por_tema: Record<string, { correctas: number; total: number; porcentaje: number; nivel: string }>;
+}
+
+export interface SolicitudExamen {
+  tipo: TipoExamen;
+  curso?: string;
+  tema?: Tema;
 }
